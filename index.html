@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bond Climb — Web Design for Construction & Roofing Companies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== Reset & Tokens ===== */
+:root{
+  --ink: #0E1013;
+  --surface: #15181D;
+  --surface-2: #1A1E24;
+  --paper: #F5F3EE;
+  --paper-dim: #C9C6BD;
+  --steel: #7C8CA3;
+  --steel-soft: rgba(124,140,163,0.16);
+  --signal: #D97F4A;
+  --signal-soft: rgba(217,127,74,0.16);
+  --line: rgba(245,243,238,0.09);
+  --line-strong: rgba(245,243,238,0.18);
+
+  --display: 'Fraunces', serif;
+  --body: 'Inter', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+
+  --container: 1180px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--body);
+  overflow-x: hidden;
+  line-height: 1.5;
+}
+img{max-width:100%;display:block;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit;}
+::selection{background: var(--signal); color: var(--ink);}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior:auto !important;}
+}
+
+/* Focus visibility */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.container{
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+/* ===== Blueprint grid backdrop (signature texture) ===== */
+.blueprint-bg{
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(124,140,163,0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124,140,163,0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, rgba(0,0,0,0.9), transparent 85%);
+}
+
+/* ===== Glass utility ===== */
+.glass{
+  background: rgba(245,243,238,0.04);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+}
+
+/* ===== Nav ===== */
+.nav{
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 22px 0;
+  transition: padding 0.4s ease, background 0.4s ease, border-color 0.4s ease;
+  border-bottom: 1px solid transparent;
+}
+.nav.scrolled{
+  padding: 14px 0;
+  background: rgba(14,16,19,0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom-color: var(--line);
+}
+.nav-inner{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo{
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo-mark{
+  width: 9px; height: 9px;
+  background: var(--signal);
+  border-radius: 1px;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+.nav-links{
+  display: flex;
+  gap: 40px;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 500;
+}
+.nav-links a{
+  color: var(--paper-dim);
+  transition: color 0.25s ease;
+  position: relative;
+}
+.nav-links a:hover{ color: var(--paper); }
+.nav-links a::after{
+  content:'';
+  position:absolute;
+  bottom:-6px; left:0;
+  width:0; height:1px;
+  background: var(--signal);
+  transition: width 0.25s ease;
+}
+.nav-links a:hover::after{ width: 100%; }
+
+.nav-cta{
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  padding: 9px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  transition: all 0.25s ease;
+}
+.nav-cta:hover{
+  border-color: var(--signal);
+  background: var(--signal-soft);
+}
+.nav-burger{ display:none; }
+
+@media (max-width: 860px){
+  .nav-links{ display:none; }
+  .nav-burger{ display:block; }
+}
+
+/* ===== Sections base ===== */
+section{ position: relative; z-index: 1; }
+.eyebrow{
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--signal);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.eyebrow::before{
+  content:'';
+  width: 18px; height: 1px;
+  background: var(--signal);
+}
+
+/* ===== Hero ===== */
+.hero{
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-top: 110px;
+  padding-bottom: 80px;
+}
+.hero-grid{
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 60px;
+  align-items: end;
+}
+.hero h1{
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(48px, 7vw, 92px);
+  line-height: 0.98;
+  letter-spacing: -0.01em;
+}
+.hero h1 em{
+  font-style: italic;
+  font-weight: 500;
+  color: var(--steel);
+}
+.hero-sub{
+  font-size: 17px;
+  color: var(--paper-dim);
+  max-width: 380px;
+  margin-bottom: 32px;
+  line-height: 1.65;
+}
+.hero-actions{ display:flex; gap: 16px; flex-wrap: wrap; }
+
+.btn{
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 15px 26px;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+}
+.btn-primary{
+  background: var(--signal);
+  color: var(--ink);
+}
+.btn-primary:hover{
+  background: #e6905c;
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px -8px rgba(217,127,74,0.5);
+}
+.btn-ghost{
+  border: 1px solid var(--line-strong);
+  color: var(--paper);
+}
+.btn-ghost:hover{
+  border-color: var(--steel);
+  background: var(--steel-soft);
+}
+
+.hero-panel{
+  padding: 28px;
+  border-radius: 14px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.hero-panel-row{
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--paper-dim);
+}
+.hero-panel-row:last-child{ border-bottom:none; }
+.hero-panel-row span:last-child{ color: var(--paper); font-weight: 500; }
+.hero-panel-title{
+  font-family: var(--body);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--steel);
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+
+/* 3D tilt hero object */
+.hero-object{
+  position: absolute;
+  right: 6%;
+  top: 18%;
+  width: 280px;
+  height: 280px;
+  z-index: -1;
+  opacity: 0.85;
+  perspective: 1000px;
+}
+.hero-object-inner{
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  animation: floatRotate 9s ease-in-out infinite;
+}
+.hero-object-inner .plate{
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(124,140,163,0.12), rgba(217,127,74,0.05));
+}
+.hero-object-inner .plate:nth-child(2){
+  transform: translateZ(-40px) rotate(8deg) scale(0.85);
+  opacity: 0.6;
+}
+.hero-object-inner .plate:nth-child(3){
+  transform: translateZ(-80px) rotate(-6deg) scale(0.7);
+  opacity: 0.35;
+}
+@keyframes floatRotate{
+  0%, 100% { transform: rotateX(8deg) rotateY(-12deg) translateY(0px); }
+  50% { transform: rotateX(-4deg) rotateY(10deg) translateY(-18px); }
+}
+@media (max-width: 1024px){ .hero-object{ display:none; } }
+
+@media (max-width: 860px){
+  .hero-grid{
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .hero-panel{ max-width: 100%; }
+}
+
+/* scroll cue */
+.scroll-cue{
+  position: absolute;
+  bottom: 36px;
+  left: 32px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--paper-dim);
+  letter-spacing: 0.08em;
+}
+.scroll-cue-line{
+  width: 1px; height: 36px;
+  background: linear-gradient(to bottom, var(--signal), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse{ 0%,100%{opacity:0.3;} 50%{opacity:1;} }
+
+/* ===== Reveal on scroll ===== */
+.reveal{
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s cubic-bezier(.16,.8,.24,1), transform 0.7s cubic-bezier(.16,.8,.24,1);
+}
+.reveal.in{ opacity: 1; transform: translateY(0); }
+.reveal-delay-1{ transition-delay: 0.08s; }
+.reveal-delay-2{ transition-delay: 0.16s; }
+.reveal-delay-3{ transition-delay: 0.24s; }
+
+/* ===== Section heading pattern ===== */
+.section-head{
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-bottom: 56px;
+  flex-wrap: wrap;
+}
+.section-head h2{
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: clamp(34px, 4.2vw, 52px);
+  letter-spacing: -0.01em;
+  max-width: 600px;
+}
+.section-head p{
+  color: var(--paper-dim);
+  max-width: 320px;
+  font-size: 15px;
+  line-height: 1.6;
+  padding-bottom: 6px;
+}
+
+/* ===== Stats strip ===== */
+.stats{
+  padding: 70px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.stats-grid{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+.stat-num{
+  font-family: var(--display);
+  font-size: clamp(32px,4vw,48px);
+  font-weight: 600;
+  color: var(--paper);
+}
+.stat-label{
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--paper-dim);
+  margin-top: 8px;
+  letter-spacing: 0.04em;
+}
+@media (max-width: 760px){
+  .stats-grid{ grid-template-columns: repeat(2,1fr); gap: 36px 20px; }
+}
+
+/* ===== Niches ===== */
+.niches{ padding: 130px 0 100px; }
+.niche-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.niche-card{
+  padding: 40px;
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.4s ease, border-color 0.4s ease;
+}
+.niche-card:hover{ transform: translateY(-6px); border-color: var(--line-strong); }
+.niche-card-icon{
+  width: 46px; height: 46px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--signal-soft);
+  margin-bottom: 26px;
+}
+.niche-card h3{
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.niche-card p{
+  color: var(--paper-dim);
+  font-size: 14.5px;
+  line-height: 1.65;
+  margin-bottom: 22px;
+}
+.niche-tags{ display:flex; gap:8px; flex-wrap:wrap; }
+.niche-tag{
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  color: var(--paper-dim);
+}
+@media (max-width: 760px){ .niche-grid{ grid-template-columns: 1fr; } }
+
+/* ===== Work / Portfolio grid ===== */
+.work-section{ padding: 100px 0 130px; }
+.filter-row{
+  display: flex;
+  gap: 10px;
+  margin-bottom: 44px;
+  flex-wrap: wrap;
+}
+.filter-btn{
+  font-family: var(--mono);
+  font-size: 12px;
+  padding: 9px 16px;
+  border-radius: 100px;
+  border: 1px solid var(--line-strong);
+  color: var(--paper-dim);
+  transition: all 0.25s ease;
+}
+.filter-btn:hover{ color: var(--paper); border-color: var(--steel); }
+.filter-btn.active{
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
+}
+
+.work-grid{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+.work-card{
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out, border-color 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+.work-card:hover{ border-color: var(--line-strong); }
+.work-thumb{
+  height: 200px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.work-thumb-bg{
+  position: absolute; inset: 0;
+  opacity: 0.9;
+  transition: transform 0.5s ease;
+}
+.work-card:hover .work-thumb-bg{ transform: scale(1.08); }
+.work-thumb-mark{
+  position: relative;
+  z-index: 2;
+  font-family: var(--display);
+  font-style: italic;
+  font-size: 15px;
+  color: rgba(245,243,238,0.85);
+  background: rgba(14,16,19,0.55);
+  backdrop-filter: blur(6px);
+  padding: 6px 14px;
+  border-radius: 100px;
+  border: 1px solid rgba(245,243,238,0.15);
+}
+.work-body{ padding: 22px 22px 24px; flex: 1; display:flex; flex-direction:column; }
+.work-meta{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.work-meta .niche{ color: var(--signal); }
+.work-meta .casenum{ color: var(--paper-dim); }
+.work-card h4{
+  font-family: var(--display);
+  font-size: 19px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.work-card .desc{
+  color: var(--paper-dim);
+  font-size: 13.5px;
+  line-height: 1.55;
+  flex: 1;
+  margin-bottom: 16px;
+}
+.work-link{
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--paper);
+}
+.work-link svg{ transition: transform 0.25s ease; }
+.work-card:hover .work-link svg{ transform: translate(3px,-3px); }
+
+@media (max-width: 980px){ .work-grid{ grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 640px){ .work-grid{ grid-template-columns: 1fr; } }
+
+/* ===== Process ===== */
+.process{ padding: 60px 0 130px; }
+.process-list{ display:flex; flex-direction:column; }
+.process-item{
+  display: grid;
+  grid-template-columns: 90px 1fr 1fr;
+  gap: 32px;
+  padding: 32px 0;
+  border-top: 1px solid var(--line);
+  align-items: center;
+}
+.process-item:last-child{ border-bottom: 1px solid var(--line); }
+.process-num{
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--signal);
+}
+.process-item h4{
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 600;
+}
+.process-item p{
+  color: var(--paper-dim);
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+@media (max-width: 760px){
+  .process-item{ grid-template-columns: 1fr; gap: 10px; }
+}
+
+/* ===== About ===== */
+.about-section{ padding: 100px 0 130px; }
+.about-grid{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 70px;
+  align-items: start;
+}
+.about-lead{
+  font-family: var(--display);
+  font-size: clamp(26px,3vw,34px);
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--paper);
+}
+.about-lead em{ color: var(--steel); font-style: italic; }
+.about-body p{
+  color: var(--paper-dim);
+  font-size: 15px;
+  line-height: 1.75;
+  margin-bottom: 20px;
+}
+.about-values{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 30px;
+}
+.value-card{
+  padding: 22px;
+  border-radius: 12px;
+}
+.value-card .v-num{
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--signal);
+  margin-bottom: 10px;
+  display:block;
+}
+.value-card h5{
+  font-family: var(--display);
+  font-size: 17px;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+.value-card p{ font-size: 13px; color: var(--paper-dim); line-height: 1.55; }
+@media (max-width: 860px){
+  .about-grid{ grid-template-columns: 1fr; gap: 40px; }
+  .about-values{ grid-template-columns: 1fr 1fr; }
+}
+
+/* ===== Audit CTA banner (mid-page) ===== */
+.audit-banner{
+  margin: 0 auto 0;
+  padding: 64px 0;
+}
+.audit-banner-inner{
+  border-radius: 20px;
+  padding: 56px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 30px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, rgba(217,127,74,0.1), rgba(124,140,163,0.06));
+}
+.audit-banner h3{
+  font-family: var(--display);
+  font-size: clamp(24px,3vw,32px);
+  font-weight: 600;
+  max-width: 460px;
+}
+.audit-banner p{ color: var(--paper-dim); font-size: 14px; margin-top: 10px; max-width: 420px;}
+@media (max-width: 760px){
+  .audit-banner-inner{ flex-direction: column; align-items: flex-start; padding: 38px 28px; }
+}
+
+/* ===== Contact / Audit form ===== */
+.contact-section{ padding: 100px 0 140px; }
+.contact-grid{
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 60px;
+}
+.contact-info-card{
+  padding: 36px;
+  border-radius: 16px;
+  height: fit-content;
+}
+.contact-info-card h3{
+  font-family: var(--display);
+  font-size: 24px;
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+.contact-info-card > p{
+  color: var(--paper-dim);
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 30px;
+}
+.contact-channel{
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.contact-channel:first-of-type{ border-top: none; }
+.channel-icon{
+  width: 38px; height: 38px;
+  border-radius: 8px;
+  background: var(--steel-soft);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.channel-label{
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--paper-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+.channel-value{ font-size: 14.5px; font-weight: 600; }
+.channel-value a:hover{ color: var(--signal); }
+
+.form-card{ padding: 40px; border-radius: 16px; }
+.form-card-head{ margin-bottom: 30px; }
+.form-card-head h3{
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.form-card-head p{ color: var(--paper-dim); font-size: 14px; }
+
+.form-row{ display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.form-field{ display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.form-field label{
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--paper-dim);
+}
+.form-field input, .form-field select, .form-field textarea{
+  background: rgba(245,243,238,0.03);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  padding: 13px 14px;
+  color: var(--paper);
+  font-family: var(--body);
+  font-size: 14px;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+.form-field input::placeholder, .form-field textarea::placeholder{ color: rgba(245,243,238,0.32); }
+.form-field input:focus, .form-field select:focus, .form-field textarea:focus{
+  outline: none;
+  border-color: var(--steel);
+  background: rgba(245,243,238,0.05);
+}
+.form-field select{ appearance: none; cursor: pointer; }
+.form-field.full{ grid-column: 1 / -1; }
+.form-submit{
+  width: 100%;
+  justify-content: center;
+  margin-top: 6px;
+  font-size: 15px;
+  padding: 16px 26px;
+}
+.form-note{
+  font-size: 12.5px;
+  color: var(--paper-dim);
+  margin-top: 14px;
+  text-align: center;
+}
+.form-success{
+  display: none;
+  text-align: center;
+  padding: 40px 20px;
+}
+.form-success.show{ display: block; }
+.form-success-icon{
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--signal-soft);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+}
+.form-success h4{
+  font-family: var(--display);
+  font-size: 22px;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.form-success p{ color: var(--paper-dim); font-size: 14px; }
+
+@media (max-width: 900px){
+  .contact-grid{ grid-template-columns: 1fr; }
+  .form-row{ grid-template-columns: 1fr; }
+}
+
+/* ===== Footer ===== */
+footer{
+  border-top: 1px solid var(--line);
+  padding: 50px 0 36px;
+}
+.footer-inner{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.footer-channels{ display: flex; gap: 28px; font-size: 13.5px; }
+.footer-channels a{ color: var(--paper-dim); transition: color 0.25s ease; }
+.footer-channels a:hover{ color: var(--signal); }
+.footer-copy{
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--paper-dim);
+}
+</style>
+</head>
+<body>
+
+<div class="blueprint-bg"></div>
+
+<!-- ===== NAV ===== -->
+<nav class="nav" id="nav">
+  <div class="container nav-inner">
+    <a href="#home" class="logo"><span class="logo-mark"></span>BOND CLIMB</a>
+    <ul class="nav-links">
+      <li><a href="#work">Work</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#niches">Niches</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <a href="#contact" class="nav-cta">GET FREE AUDIT →</a>
+  </div>
+</nav>
+
+<!-- ===== HOME / HERO ===== -->
+<section class="hero" id="home">
+  <div class="hero-object">
+    <div class="hero-object-inner">
+      <div class="plate"></div>
+      <div class="plate"></div>
+      <div class="plate"></div>
+    </div>
+  </div>
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow reveal">WEB DESIGN FOR BUILDERS & ROOFERS</div>
+        <h1 class="reveal reveal-delay-1">We build sites that<br>get the job <em>booked.</em></h1>
+        <p class="hero-sub reveal reveal-delay-2" style="margin-top:28px;">
+          Bond Climb designs and builds high-converting websites for construction companies and roofing businesses across the US & UK — built to win quotes, not just look nice.
+        </p>
+        <div class="hero-actions reveal reveal-delay-3">
+          <a href="#contact" class="btn btn-primary">
+            Get Your Free Audit
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <a href="#work" class="btn btn-ghost">View Case Studies</a>
+        </div>
+      </div>
+      <div class="glass hero-panel reveal reveal-delay-2">
+        <div class="hero-panel-title">Site Audit Snapshot</div>
+        <div class="hero-panel-row"><span>Avg. mobile load time</span><span>1.8s</span></div>
+        <div class="hero-panel-row"><span>Quote form completion</span><span>+64%</span></div>
+        <div class="hero-panel-row"><span>Niches served</span><span>Construction / Roofing</span></div>
+        <div class="hero-panel-row"><span>Markets</span><span>US · UK</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="scroll-cue-line"></div>SCROLL</div>
+</section>
+
+<!-- ===== STATS STRIP ===== -->
+<section class="stats">
+  <div class="container stats-grid">
+    <div class="reveal">
+      <div class="stat-num">20</div>
+      <div class="stat-label">CONCEPT BUILDS SHOWCASED</div>
+    </div>
+    <div class="reveal reveal-delay-1">
+      <div class="stat-num">2</div>
+      <div class="stat-label">CORE NICHES — BUILD & ROOF</div>
+    </div>
+    <div class="reveal reveal-delay-2">
+      <div class="stat-num">US/UK</div>
+      <div class="stat-label">MARKETS SERVED</div>
+    </div>
+    <div class="reveal reveal-delay-3">
+      <div class="stat-num">48HR</div>
+      <div class="stat-label">FREE AUDIT TURNAROUND</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== NICHES ===== -->
+<section class="niches" id="niches">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Two trades. One obsession with conversion.</h2>
+      <p>We don't do generic agency work. Every layout, every word, is built around how construction and roofing clients actually get hired.</p>
+    </div>
+    <div class="niche-grid">
+      <div class="glass niche-card reveal">
+        <div class="niche-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97F4A" stroke-width="2"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h6M9 13h6M9 17h6"/></svg>
+        </div>
+        <h3>Construction Companies</h3>
+        <p>General contractors, remodelers, and commercial builders need sites that prove scale and reliability before the first call. We design for trust signals: project galleries, licensing, timelines, and fast quote requests.</p>
+        <div class="niche-tags">
+          <span class="niche-tag">PROJECT GALLERIES</span>
+          <span class="niche-tag">QUOTE FUNNELS</span>
+          <span class="niche-tag">LICENSING DISPLAY</span>
+        </div>
+      </div>
+      <div class="glass niche-card reveal reveal-delay-1">
+        <div class="niche-card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97F4A" stroke-width="2"><path d="M3 12l9-7 9 7M5 10v10h14V10"/></svg>
+        </div>
+        <h3>Roofing Businesses</h3>
+        <p>Roofing is an emergency-driven, trust-driven trade. Our roofing sites lead with response time, storm/insurance claim support, and before/after proof — built to convert a worried homeowner fast.</p>
+        <div class="niche-tags">
+          <span class="niche-tag">STORM RESPONSE</span>
+          <span class="niche-tag">BEFORE/AFTER PROOF</span>
+          <span class="niche-tag">INSURANCE CLAIMS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WORK / PORTFOLIO ===== -->
+<section class="work-section" id="work">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Case studies & concept builds</h2>
+      <p>20 concept designs across construction and roofing — built to show range, not just decoration.</p>
+    </div>
+    <div class="filter-row reveal">
+      <button class="filter-btn active" data-filter="all">All Work</button>
+      <button class="filter-btn" data-filter="construction">Construction</button>
+      <button class="filter-btn" data-filter="roofing">Roofing</button>
+    </div>
+    <div class="work-grid" id="workGrid"><!-- injected by JS --></div>
+  </div>
+</section>
+
+<!-- ===== AUDIT BANNER ===== -->
+<section class="audit-banner">
+  <div class="container">
+    <div class="glass audit-banner-inner reveal">
+      <div>
+        <h3>Not sure if your current site is costing you jobs?</h3>
+        <p>Get a free, no-pressure teardown of your site's speed, layout, and quote-conversion flow — delivered within 48 hours.</p>
+      </div>
+      <a href="#contact" class="btn btn-primary" style="white-space:nowrap;">
+        Get Your Free Audit
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PROCESS ===== -->
+<section class="process">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>How a project actually runs</h2>
+      <p>A typed sequence — each stage depends on the last, so order matters here.</p>
+    </div>
+    <div class="process-list">
+      <div class="process-item reveal">
+        <div class="process-num">01 / AUDIT</div>
+        <h4>Free site & funnel teardown</h4>
+        <p>We review your current site (or lack of one) against how clients actually search and hire in your trade.</p>
+      </div>
+      <div class="process-item reveal reveal-delay-1">
+        <div class="process-num">02 / DESIGN</div>
+        <h4>Niche-built design concept</h4>
+        <p>Layout, copy, and visuals built around construction or roofing buyer psychology — not a generic template.</p>
+      </div>
+      <div class="process-item reveal reveal-delay-2">
+        <div class="process-num">03 / BUILD</div>
+        <h4>Development & quote funnel setup</h4>
+        <p>Fast, mobile-first build with your quote/contact funnel wired in from day one.</p>
+      </div>
+      <div class="process-item reveal reveal-delay-3">
+        <div class="process-num">04 / LAUNCH</div>
+        <h4>Launch & handover</h4>
+        <p>Site goes live, you get full access, and we hand over a short usage walkthrough.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ABOUT ===== -->
+<section class="about-section" id="about">
+  <div class="container about-grid">
+    <div class="reveal">
+      <p class="about-lead">Bond Climb exists because most contractors and roofers get sold <em>decoration</em>, not a <em>system</em> for winning more jobs.</p>
+    </div>
+    <div class="about-body reveal reveal-delay-1">
+      <p>We're a web design studio focused entirely on two trades: construction and roofing, across the US and UK. That focus means we already understand your buyer — what makes a homeowner trust a roofer after a storm, or what makes a commercial client shortlist one contractor over five others.</p>
+      <p>Every site we design is built around a single job: turning a visitor into a booked quote call. No stock-template carousels, no decoration without purpose.</p>
+      <div class="about-values">
+        <div class="glass value-card">
+          <span class="v-num">WHY US — 01</span>
+          <h5>Trade-specific, not generic</h5>
+          <p>We don't serve every industry. That focus shows in every layout decision.</p>
+        </div>
+        <div class="glass value-card">
+          <span class="v-num">WHY US — 02</span>
+          <h5>Built around the quote</h5>
+          <p>Every page funnels toward one action: getting your phone to ring.</p>
+        </div>
+        <div class="glass value-card">
+          <span class="v-num">WHY US — 03</span>
+          <h5>US & UK aware</h5>
+          <p>Licensing, terminology, and trust signals tailored to your market.</p>
+        </div>
+        <div class="glass value-card">
+          <span class="v-num">WHY US — 04</span>
+          <h5>Fast, direct process</h5>
+          <p>Free audit, clear concept, build, launch — no bloated agency timeline.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CONTACT / FREE AUDIT FORM ===== -->
+<section class="contact-section" id="contact">
+  <div class="container">
+    <div class="section-head reveal">
+      <h2>Get your free audit</h2>
+      <p>Tell us about your business — we'll send a personalized teardown within 48 hours.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="glass contact-info-card reveal">
+        <h3>Talk to us directly</h3>
+        <p>Prefer to reach out yourself instead of the form? These are the only two ways to reach Bond Climb.</p>
+        <div class="contact-channel">
+          <div class="channel-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97F4A" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><circle cx="17.5" cy="6.5" r="0.5" fill="#D97F4A"/></svg>
+          </div>
+          <div>
+            <div class="channel-label">Instagram</div>
+            <div class="channel-value"><a href="https://instagram.com/BOND_CLIMB" target="_blank" rel="noopener">@BOND_CLIMB</a></div>
+          </div>
+        </div>
+        <div class="contact-channel">
+          <div class="channel-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D97F4A" stroke-width="2"><path d="M4 4h16v16H4z" opacity="0"/><path d="M22 6l-10 7L2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+          </div>
+          <div>
+            <div class="channel-label">Email</div>
+            <div class="channel-value"><a href="mailto:bondclimb6@gmail.com">bondclimb6@gmail.com</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass form-card reveal reveal-delay-1">
+        <div id="formWrap">
+          <div class="form-card-head">
+            <h3>Free Audit Request</h3>
+            <p>Takes under a minute. No obligation.</p>
+          </div>
+          <form id="auditForm">
+            <div class="form-row">
+              <div class="form-field">
+                <label for="f-name">Name</label>
+                <input id="f-name" type="text" placeholder="Your full name" required>
+              </div>
+              <div class="form-field">
+                <label for="f-business">Business Name</label>
+                <input id="f-business" type="text" placeholder="Your company" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="f-url">Website URL (if any)</label>
+                <input id="f-url" type="text" placeholder="yoursite.com">
+              </div>
+              <div class="form-field">
+                <label for="f-email">Email</label>
+                <input id="f-email" type="email" placeholder="you@business.com" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label for="f-country">Country</label>
+                <select id="f-country" required>
+                  <option value="" disabled selected>Select country</option>
+                  <option value="USA">USA</option>
+                  <option value="UK">UK</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="f-niche">Niche</label>
+                <select id="f-niche" required>
+                  <option value="" disabled selected>Select niche</option>
+                  <option value="Construction">Construction</option>
+                  <option value="Roofing">Roofing</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary form-submit">Get Your Free Audit</button>
+            <p class="form-note">We'll review your site and send a personalized teardown within 48 hours.</p>
+          </form>
+        </div>
+        <div class="form-success" id="formSuccess">
+          <div class="form-success-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D97F4A" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <h4>Audit request received</h4>
+          <p>We'll email your teardown within 48 hours. In the meantime, follow along on Instagram <a href="https://instagram.com/BOND_CLIMB" target="_blank" style="color:#D97F4A;">@BOND_CLIMB</a>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container footer-inner">
+    <a href="#home" class="logo"><span class="logo-mark"></span>BOND CLIMB</a>
+    <div class="footer-channels">
+      <a href="https://instagram.com/BOND_CLIMB" target="_blank" rel="noopener">@BOND_CLIMB</a>
+      <a href="mailto:bondclimb6@gmail.com">bondclimb6@gmail.com</a>
+    </div>
+    <div class="footer-copy">© 2026 BOND CLIMB — WEB DESIGN FOR BUILDERS & ROOFERS</div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
